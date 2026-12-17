@@ -32,29 +32,29 @@ function slider(id,label,min,max,step,value,format,description,change){
 function legend(items){$('legend').innerHTML=items.map(([c,label])=>'<span><i class="symbol '+c+'"></i>'+label+'</span>').join('');}
 function selectBird(id){
   flock.selected=id;flock.findNeighbors();draw();
-  const msg=id>=0?'Bird '+(id+1)+' selected · 7 nearest neighbors':'Tap a bird to trace its seven nearest neighbors.';
+  const msg=id>=0?'Bird '+(id+1)+' selected · 7 nearest neighbors':'Tap a bird to see its seven neighbors.';
   $('bird-info').textContent=msg;announce(msg);
 }
 function renderFlock(){
   $('count').textContent='150 BIRDS';$('fieldname').textContent='FLIGHT FIELD';
   $('intro').textContent='Change how birds respond to their neighbors. Watch the shape of the flock change with them.';
   ['Separation','Alignment','Cohesion'].forEach((name,i)=>slider(name.toLowerCase(),name,0,2,.05,flock.weights[i],v=>v.toFixed(2)+'×',
-    ['Keep clear of birds that come too close.','Match the direction of nearby birds.','Steer toward the center of the local group.'][i],v=>flock.weights[i]=v));
+    ['Avoid crowding nearby birds.','Match nearby birds’ direction.','Move toward the group center.'][i],v=>flock.weights[i]=v));
   $('interaction').innerHTML='<p class="help" id="bird-info"></p>';selectBird(flock.selected);
   legend([['','Individual'],['sel','Selected bird'],['blue','Seven neighbors']]);
-  $('note').textContent='This Boids model uses seven nearest neighbors as an illustrative choice. Field measurements suggest roughly six to seven on average. The simulation does not reconstruct an observed flock.';
+  $('note').textContent='Seven neighbors is a modeling choice inspired by starling research.';
   canvas.setAttribute('aria-label','Flock of 150 birds. Tap a bird or use left and right arrow keys to select one. Escape clears selection.');
 }
 function renderTraffic(){
   $('fieldname').textContent='RING ROAD';
   $('intro').textContent='Start with evenly spaced cars. Briefly slow one driver and follow the brake response around the ring.';
   function count(){ $('count').textContent=traffic.cars.length+' VEHICLES / 230 m';}count();
-  slider('density','Traffic density',12,34,1,traffic.cars.length,v=>v+' cars','Add vehicles to the same 230 m loop. Changing density evenly spaces the cars again.',v=>{traffic.populate(v);count();});
-  slider('delay','Reaction delay',.1,1.6,.1,traffic.delay,v=>v.toFixed(1)+' s','Choose how long drivers take to respond to the gap ahead.',v=>traffic.delay=v);
-  $('interaction').innerHTML='<button class="action" id="disturb">Introduce a slowdown</button><p class="help">Try a short delay, then a long one. Can the same brake tap travel farther?</p>';
+  slider('density','Traffic density',12,34,1,traffic.cars.length,v=>v+' cars','Changing density resets the spacing.',v=>{traffic.populate(v);count();});
+  slider('delay','Reaction delay',.1,1.6,.1,traffic.delay,v=>v.toFixed(1)+' s','Time to respond to the gap ahead.',v=>traffic.delay=v);
+  $('interaction').innerHTML='<button class="action" id="disturb">Introduce a slowdown</button><p class="help">Compare short and long delays.</p>';
   $('disturb').onclick=()=>{traffic.disturb();if(!running.traffic){running.traffic=true;playback();schedule();}announce('One driver briefly brakes.');};
   legend([['','Cruising'],['slow','Slowing'],['stop','Stopped']]);
-  $('note').textContent='Conceptual car-following model inspired by Sugiyama’s 2008 ring-road experiment. The black arrow follows vehicles forward. The blue arrow appears when cars stop and indicates the backward wave direction. These are simulated trajectories.';
+  $('note').textContent='Conceptual model. Black shows vehicle direction. Blue shows the backward wave.';
   canvas.setAttribute('aria-label','Ring road with vehicles traveling clockwise. A blue counterclockwise arrow marks the direction of a stop-and-go wave.');
 }
 $('traffic-mode').onclick=()=>{mode='traffic';render();};
